@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<title>PERT - CPM</title>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:#eef2f7;
+margin:0;
+}
+
+header{
+background:#2c3e50;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+section{
+padding:30px;
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+input{
+width:60px;
+}
+
+.graph{
+width:700px;
+height:450px;
+}
+
+button{
+padding:10px;
+border:none;
+background:#27ae60;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Programación de Proyectos (PERT-CPM)</h1>
+
+</header>
+
+<section>
+
+<div class="card">
+
+<h2>Concepto</h2>
+
+<p>
+
+PERT y CPM son métodos de planificación de proyectos que permiten
+identificar la secuencia de actividades que determina la duración
+total del proyecto.
+
+</p>
+
+<p>
+
+El camino crítico es la ruta más larga del proyecto.
+Si una actividad en este camino se retrasa, todo el proyecto se retrasa.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>Ejercicio Interactivo</h2>
+
+<p>Modifica la duración de las actividades.</p>
+
+A <input id="a" value="3">
+
+B <input id="b" value="2">
+
+C <input id="c" value="4">
+
+D <input id="d" value="3">
+
+E <input id="e" value="2">
+
+<br><br>
+
+<button onclick="calcular()">Calcular Camino Crítico</button>
+
+<div id="grafica" class="graph"></div>
+
+<p id="resultado"></p>
+
+</div>
+
+</section>
+
+<script>
+
+let nodos={
+Inicio:{x:0,y:2},
+A:{x:2,y:3},
+B:{x:2,y:1},
+C:{x:5,y:3},
+D:{x:5,y:1},
+Fin:{x:8,y:2}
+}
+
+let conexiones=[
+["Inicio","A","a"],
+["Inicio","B","b"],
+["A","C","c"],
+["B","D","d"],
+["C","Fin","e"],
+["D","Fin","e"]
+]
+
+function calcular(){
+
+let dur={
+a:Number(a.value),
+b:Number(b.value),
+c:Number(c.value),
+d:Number(d.value),
+e:Number(e.value)
+}
+
+let rutas=[
+["Inicio","A","C","Fin"],
+["Inicio","B","D","Fin"]
+]
+
+let costos=rutas.map(r=>
+
+dur[conexiones.find(c=>c[0]==r[0] && c[1]==r[1])[2]]+
+dur[conexiones.find(c=>c[0]==r[1] && c[1]==r[2])[2]]+
+dur[conexiones.find(c=>c[0]==r[2] && c[1]==r[3])[2]]
+
+)
+
+let max=Math.max(...costos)
+let indice=costos.indexOf(max)
+
+let camino=rutas[indice]
+
+graficar(camino)
+
+resultado.innerText="Camino crítico: "+camino.join(" → ")+" | Duración: "+max
+
+}
+
+function graficar(camino=[]){
+
+let data=[]
+
+conexiones.forEach(c=>{
+
+let color="gray"
+
+for(let i=0;i<camino.length-1;i++){
+
+if(camino[i]==c[0] && camino[i+1]==c[1])
+color="red"
+
+}
+
+data.push({
+
+x:[nodos[c[0]].x,nodos[c[1]].x],
+y:[nodos[c[0]].y,nodos[c[1]].y],
+mode:"lines",
+line:{width:3,color:color},
+showlegend:false
+
+})
+
+})
+
+let puntos={
+
+x:Object.values(nodos).map(n=>n.x),
+y:Object.values(nodos).map(n=>n.y),
+text:Object.keys(nodos),
+mode:"markers+text",
+textposition:"top center",
+marker:{size:12}
+
+}
+
+data.push(puntos)
+
+Plotly.newPlot("grafica",data,{margin:{t:20}})
+
+}
+
+graficar()
+
+</script>
+
+</body>
+</html>
